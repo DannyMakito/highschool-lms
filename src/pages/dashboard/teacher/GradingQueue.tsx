@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Link } from "react-router-dom";
-import { ListChecks, Plus, Save, Settings2, Trash2, Users } from "lucide-react";
+import { ChevronDown, ChevronRight, ListChecks, Plus, Save, Settings2, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import supabase from "@/lib/supabase";
 import { buildGradebookScoreMap, calculateWeightedGradebookTotal, clampGradebookScore, normalizeMaxPoints } from "@/lib/gradebook";
@@ -35,6 +35,7 @@ export default function GradingQueue() {
     const [isSavingGroups, setIsSavingGroups] = useState(false);
     const [savingScoreKey, setSavingScoreKey] = useState<string | null>(null);
     const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
+    const [expandedSubjectClasses, setExpandedSubjectClasses] = useState<Record<string, boolean>>({});
 
     const teacherProfile = useMemo(() => teachers.find((teacher) => teacher.id === user?.id), [teachers, user?.id]);
     const teacherSubjectIds = useMemo(() => teacherProfile?.subjects || [], [teacherProfile]);
@@ -407,6 +408,13 @@ export default function GradingQueue() {
         ? subjectQueue.filter(({ subject }) => subject.id === selectedSubjectId)
         : subjectQueue;
 
+    const toggleSubjectClass = (subjectClassId: string) => {
+        setExpandedSubjectClasses((previous) => ({
+            ...previous,
+            [subjectClassId]: !previous[subjectClassId],
+        }));
+    };
+
     return (
         <div className="space-y-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -541,18 +549,37 @@ export default function GradingQueue() {
                         </Card>
 
                         <div className="grid gap-4">
-                            {classQueue.map(({ subjectClass, classStudents }) => (
-                                <Card key={subjectClass.id} className="border-muted/20 bg-card/70">
-                                    <CardHeader>
-                                        <CardTitle className="flex items-center gap-2 text-lg">
-                                            <Users className="h-4 w-4 text-primary" />
-                                            {subjectClass.name}
-                                        </CardTitle>
-                                        <CardDescription className="flex flex-wrap gap-3">
-                                            <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {classStudents.length} learners</span>
-                                        </CardDescription>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4">
+                            {classQueue.map(({ subjectClass, classStudents }) => {
+                                const isExpanded = expandedSubjectClasses[subjectClass.id] ?? false;
+
+                                return (
+                                    <Card key={subjectClass.id} className="border-muted/20 bg-card/70">
+                                        <CardHeader className="p-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleSubjectClass(subjectClass.id)}
+                                                aria-expanded={isExpanded}
+                                                aria-controls={`subject-class-${subjectClass.id}`}
+                                                className="flex w-full items-center justify-between gap-4 rounded-xl p-6 text-left transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                            >
+                                                <span className="flex flex-col gap-1.5">
+                                                    <span className="flex items-center gap-2 text-lg font-semibold leading-none tracking-tight">
+                                                    <Users className="h-4 w-4 text-primary" />
+                                                    {subjectClass.name}
+                                                    </span>
+                                                    <span className="flex flex-wrap gap-3 text-sm text-muted-foreground">
+                                                    <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {classStudents.length} learners</span>
+                                                    </span>
+                                                </span>
+                                                {isExpanded ? (
+                                                    <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                                ) : (
+                                                    <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                                )}
+                                            </button>
+                                        </CardHeader>
+                                        {isExpanded ? (
+                                            <CardContent id={`subject-class-${subjectClass.id}`} className="space-y-4 pt-0">
                                         {groups.length > 0 ? (
                                             <ScrollArea className="w-full whitespace-nowrap rounded-xl border">
                                                 <table className="w-full min-w-[900px] text-sm">
@@ -622,9 +649,11 @@ export default function GradingQueue() {
                                             </div>
                                         )}
 
-                                    </CardContent>
-                                </Card>
-                            ))}
+                                            </CardContent>
+                                        ) : null}
+                                    </Card>
+                                );
+                            })}
                         </div>
                     </section>
                 ))}
