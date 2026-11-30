@@ -23,14 +23,20 @@ function RootLayoutNav() {
     useEffect(() => {
         if (!isNavigationReady || loading) return;
 
-        const inAuthGroup = ["/", "/subjects", "/assignments", "/tutor"].some((route) => pathname === route || pathname.startsWith(route + "/")) || pathname.startsWith("/(tabs)");
+        const inParentPortal = pathname === "/parent" || pathname.startsWith("/parent/");
+        const isPublicEntry = pathname === "/" || pathname === "/login" || pathname === "/parent-login";
+        const inStudentPortal = ["/(tabs)", "/subjects", "/assignments", "/tutor"].some((route) => pathname === route || pathname.startsWith(route + "/"));
         const inSubjectsRoute = pathname.startsWith("/subjects");
         const inMoreRoute = ["/quiz", "/register", "/notifications", "/discussions", "/announcements", "/settings", "/grades"].some((p) => pathname === p || pathname.startsWith(p + "/"));
 
-        if (!isAuthenticated && (inAuthGroup || inMoreRoute)) {
-            router.replace("/login");
-        } else if (isAuthenticated && !inAuthGroup && !inSubjectsRoute && !inMoreRoute) {
+        if (!isAuthenticated && !isPublicEntry) {
             router.replace("/");
+        } else if (isAuthenticated && user?.role === "parent" && !inParentPortal) {
+            router.replace("/parent");
+        } else if (isAuthenticated && user?.role !== "parent" && inParentPortal) {
+            router.replace("/(tabs)");
+        } else if (isAuthenticated && user?.role !== "parent" && (!inStudentPortal && !inSubjectsRoute && !inMoreRoute)) {
+            router.replace("/(tabs)");
         }
     }, [isAuthenticated, loading, pathname, isNavigationReady, router]);
 
