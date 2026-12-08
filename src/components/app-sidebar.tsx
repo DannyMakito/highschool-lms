@@ -44,8 +44,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       },
       teams: [
         {
-          name: "Afrinexel LMS",
-          logo: GraduationCap,
+          name: "Glenbrack",
+          logo: "/images/glenbrack-logo.jpg",
           plan: user?.role?.toUpperCase() || "PORTAL",
         }
       ]
