@@ -54,10 +54,10 @@ export function LoginForm({
           <form className="p-6 md:p-10 flex flex-col justify-center" onSubmit={handleSubmit}>
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center mb-8">
-                <div className="bg-primary/10 p-3 rounded-2xl mb-2">
-                  <img src="/images/afrinexel.png" alt="Logo" className="h-10 w-auto" />
+                <div className="mb-2 rounded-2xl border bg-white p-2 shadow-sm">
+                  <img src="/images/glenbrack-logo.jpg" alt="Glenbrack Logo" className="h-14 w-auto object-contain" />
                 </div>
-                <h1 className="text-3xl font-black tracking-tight">Portal Login</h1>
+                <h1 className="text-3xl font-black tracking-tight">Glenbrack Login</h1>
                 <p className="text-muted-foreground font-medium text-sm">
                   Enter your school credentials to continue
                 </p>
@@ -112,8 +112,8 @@ export function LoginForm({
           <div className="bg-primary relative hidden md:block overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-primary/80 to-indigo-900/90 z-10" />
             <img
-              src="/images/afrinexel.png"
-              alt="Image"
+              src="/images/glenbrack-logo.jpg"
+              alt="Glenbrack Crest"
               className="absolute inset-0 h-full w-full object-cover opacity-20 scale-150 blur-sm"
             />
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-12 text-center text-white">
